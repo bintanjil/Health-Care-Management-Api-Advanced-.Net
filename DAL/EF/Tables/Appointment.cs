@@ -25,9 +25,11 @@ namespace DAL.EF.Tables
         public decimal AppointmentFee { get; set; }
         [Required]
         public bool IsPaid { get; set; } = false;
+        public DateTime Created { get; set; } = DateTime.Now;
         public virtual Doctor Doctor { get; set; }
         public virtual Patient Patient { get; set; }
         
 
-    }
+
+        }
 }

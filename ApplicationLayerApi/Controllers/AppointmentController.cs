@@ -66,7 +66,7 @@ namespace ApplicationLayerApi.Controllers
                 return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
             }
         }
-        [HttpPost]
+        [HttpPut]
         [Route("update")]
         public HttpResponseMessage Update(AppointmentDto appointment)
         {
@@ -103,17 +103,17 @@ namespace ApplicationLayerApi.Controllers
             }
         }
         [HttpPatch]
-        [Route("update/status/{id}")]
-        public HttpResponseMessage UpdateStatus(int id, string status)
+        [Route("update/status")]
+        public HttpResponseMessage UpdateStatus(AppointmentStatusDto obj)
         {
             try
             {
-                var data = AppointmentService.UpdateAppointmentStatus(id, status);
-                if (data)
+                var data = AppointmentService.UpdateAppointmentStatus(obj);
+                if (data != null)
                 {
                     return Request.CreateResponse(HttpStatusCode.OK, new { Msg = "Status Updated Successfully" });
                 }
-                return Request.CreateResponse(HttpStatusCode.BadRequest, new { Msg = "Invalid Id or Status" });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, new { Msg = "Invalid Data" });
             }
             catch (Exception ex)
             {

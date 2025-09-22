@@ -52,7 +52,11 @@ namespace BLL.Services
         public static AppointmentDto Create(CreateAppointmentDto obj)
         {
             var doctor = DataAccessFactory.DoctorData().Get(obj.DoctorId);
-            if(doctor == null) return null;
+            if (doctor == null) return null;
+
+            var patient = DataAccessFactory.PatientData().Get(obj.PatientId);
+            if (patient == null) return null; 
+
             var appointment = new Appointment
             {
                 PatientId = obj.PatientId,
@@ -60,12 +64,13 @@ namespace BLL.Services
                 AppointmentDate = obj.AppointmentDate,
                 Status = "Pending",
                 AppointmentFee = doctor.AppointmentFee,
-                IsPaid = false,
-
+                IsPaid = false
             };
+
             var res = DataAccessFactory.AppointmentData().Create(appointment);
             return GetMapper().Map<AppointmentDto>(res);
         }
+
         public static AppointmentDto Update(AppointmentDto obj)
         {
             var data = GetMapper().Map<Appointment>(obj);
