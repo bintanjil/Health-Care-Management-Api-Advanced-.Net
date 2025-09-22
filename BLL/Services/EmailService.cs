@@ -32,7 +32,7 @@ namespace BLL.Services
         public static bool SendWelcomeEmail(string to, string name, string userType)
         {
             string subject = "Welcome to Appointment Care!";
-            string body = $"<h1>Welcome, {name}!</h1><p>Thank you for registering as a {userType} with Appointment Care. We're excited to have you on board!</p><p>Best regards,<br/>The Appointment Care Team</p>";
+            string body = $"<h1>Welcome, {name}!</h1><p>Thank you for registering as a {userType} with Appointment Care. </p><p>Best regards,<br/>The Appointment Care Team</p>";
             return SendEmail(to, subject, body);
 
         }
