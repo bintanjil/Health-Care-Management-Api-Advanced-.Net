@@ -48,6 +48,7 @@ namespace BLL.Services
             {
                 data.IsPaid = true;
                 DataAccessFactory.AppointmentData().Update(data);
+                EmailService.SendPaymentEmail(data.Patient.Email,data.Patient.Name,data.AppointmentFee,DateTime.Now);
             }
             return GetMapper().Map<PaymentDto>(res);
         }

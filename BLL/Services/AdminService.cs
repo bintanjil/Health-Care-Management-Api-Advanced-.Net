@@ -18,6 +18,7 @@ namespace BLL.Services
             {
                 cfg.CreateMap<Admin, AdminDto>().ReverseMap();
                 cfg.CreateMap<AdminRegistrationDto, Admin>().ReverseMap();
+                cfg.CreateMap<AdminUpdateDto, Admin>().ReverseMap();
 
             });
             return new Mapper(config);
@@ -38,12 +39,21 @@ namespace BLL.Services
             if (emailCheck != null) return null;
             var data = GetMapper().Map<Admin>(obj);
             var res = DataAccessFactory.AdminData().Create(data);
-            return GetMapper().Map<AdminDto>(res);
+            if(res != null)
+            {
+                EmailService.SendWelcomeEmail(res.Email, res.Name, "Admin");
+                return GetMapper().Map<AdminDto>(res);
+            }
+            return null;
         }
         public static AdminDto Update(AdminDto obj)
         {
-            var data = GetMapper().Map<Admin>(obj);
-            var res = DataAccessFactory.AdminData().Update(data);
+            var ex = DataAccessFactory.AdminData().Get(obj.Id);
+            if (ex == null) return null;
+            ex.Name = obj.Name;
+            ex.Email = obj.Email;
+            ex.Password = obj.Password;
+            var res = DataAccessFactory.AdminData().Update(ex);
             return GetMapper().Map<AdminDto>(res);
         }
         public static bool Delete(int id)

@@ -33,6 +33,24 @@ namespace ApplicationLayerApi.Controllers
 
             }
         }
+        [HttpGet]
+        [Route("{id}")]
+        public HttpResponseMessage Get(int id)
+        {
+            try
+            {
+                var data = DoctorService.Get(id);
+                if (data != null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, data);
+                }
+                return Request.CreateResponse(HttpStatusCode.NotFound, new { Msg = "No data found" });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
         [HttpPost]
         [Route("create")]
         public HttpResponseMessage Create(DoctorRegistrationDto obj)
@@ -89,6 +107,24 @@ namespace ApplicationLayerApi.Controllers
             }
 
         }
+        [HttpPut]
+        [Route("update")]
+        public HttpResponseMessage Update(DoctorDto obj)
+        {
+            try
+            {
+                var data = DoctorService.Update(obj);
+                if (data != null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, data);
+                }
+                return Request.CreateResponse(HttpStatusCode.BadRequest, new { Msg = "Email already exists" });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
         [HttpGet]
         [Route("count")]
         public HttpResponseMessage Count()
@@ -103,7 +139,44 @@ namespace ApplicationLayerApi.Controllers
                 return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
             }
         }
-        
-    
+        [HttpGet]
+        [Route("byDepartment/{departmentId}")]
+        public HttpResponseMessage GetByDepartment(int departmentId)
+        {
+            try
+            {
+                var data = DoctorService.GetByDepartment(departmentId);
+                if (data != null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, data);
+                }
+                return Request.CreateResponse(HttpStatusCode.NotFound, new { Msg = "No data found" });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
+        [HttpGet]
+        [Route("appointments/{doctorId}")]
+        public HttpResponseMessage GetDoctorAppointments(int doctorId)
+        {
+            try
+            {
+                var data = DoctorService.GetDoctorAppointments(doctorId);
+                if (data != null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, data);
+                }
+                return Request.CreateResponse(HttpStatusCode.NotFound, new { Msg = "No data found" });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
+
+
+
     }
 }

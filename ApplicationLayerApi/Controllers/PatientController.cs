@@ -64,13 +64,13 @@ namespace ApplicationLayerApi.Controllers
 
             }
         }
-        [HttpPatch]
+        [HttpPut]
         [Route("update")]
-        public HttpResponseMessage Update(PatientDto patient)
+        public HttpResponseMessage Update(PatientUpdateDto obj)
         {
             try
             {
-                var data = PatientService.Update(patient);
+                var data = PatientService.Update(obj);
                 if (data != null)
                 {
                     return Request.CreateResponse(HttpStatusCode.OK, data);
@@ -100,7 +100,65 @@ namespace ApplicationLayerApi.Controllers
                 return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
             }
         }
+        [HttpGet]
+        [Route("email/{email}")]
+        public HttpResponseMessage GetByEmail(string email)
+        {
+            try
+            {
+                var data = PatientService.GetPatientByEmail(email);
+                if (data != null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, data);
+                }
+                return Request.CreateResponse(HttpStatusCode.NotFound, new { Msg = "Not Found" });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
+        [HttpPost]
+        [Route("search")]
+        public HttpResponseMessage SearchPatient(PatientSearchDto obj)
+        {
+            try
+            {
+                var data = PatientService.GetAll();
+                if (!string.IsNullOrEmpty(obj.Name))
+                {
+                    data = data.Where(p => p.Name.ToLower().Contains(obj.Name.ToLower())).ToList();
+                }
+                if (!string.IsNullOrEmpty(obj.Email))
+                {
+                    data = data.Where(p => p.Email.ToLower().Contains(obj.Email.ToLower())).ToList();
+                }
         
+                return Request.CreateResponse(HttpStatusCode.OK, data);
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
+        [HttpGet]
+        [Route("appointments/{patientId}")]
+        public HttpResponseMessage GetAppointmentsByPatient(int patientId)
+        {
+            try
+            {
+                var data = AppointmentService.GetAppointmentsByPatient(patientId);
+                if (data != null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, data);
+                }
+                return Request.CreateResponse(HttpStatusCode.NotFound, new { Msg = "Not Found" });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, new { Msg = ex.Message });
+            }
+        }
 
     }
 }

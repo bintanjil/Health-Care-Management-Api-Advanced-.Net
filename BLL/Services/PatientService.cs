@@ -18,6 +18,7 @@ namespace BLL.Services
             {
                 cfg.CreateMap<Patient, DTOs.PatientDto>().ReverseMap();
                 cfg.CreateMap<PatientRegistrationDto, Patient>().ReverseMap();
+                cfg.CreateMap<PatientUpdateDto, Patient>().ReverseMap();
             });
             return new Mapper(config);
         }
@@ -36,12 +37,23 @@ namespace BLL.Services
         {
             var data = GetMapper().Map<Patient>(obj);
             var res = DataAccessFactory.PatientData().Create(data);
-            return GetMapper().Map<PatientDto>(res);
+            if(res != null)
+            {
+                EmailService.SendWelcomeEmail(res.Email, res.Name, "Patient");
+                return GetMapper().Map<PatientDto>(res);
+            }
+            return null;
         }
-        public static PatientDto Update(PatientDto obj)
+        public static PatientDto Update(PatientUpdateDto obj)
         {
-            var data = GetMapper().Map<Patient>(obj);
-            var res = DataAccessFactory.PatientData().Update(data);
+            var ex = DataAccessFactory.PatientData().Get(obj.Id);
+            if (ex == null) return null;   
+
+            ex.Name = obj.Name;
+            ex.Email = obj.Email;
+            ex.Password = obj.Password;
+
+            var res = DataAccessFactory.PatientData().Update(ex);
             return GetMapper().Map<PatientDto>(res);
         }
         public static bool Delete(int id)
@@ -63,10 +75,6 @@ namespace BLL.Services
             if (!string.IsNullOrEmpty(obj.Email))
             {
                 data = data.Where(p => p.Email.ToLower().Contains(obj.Email.ToLower())).ToList();
-            }
-            if (obj.Age != null)
-            {
-                data = data.Where(p => p.Age == obj.Age).ToList();
             }
             return GetMapper().Map<List<PatientDto>>(data);
         }

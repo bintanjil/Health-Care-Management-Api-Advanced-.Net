@@ -18,6 +18,12 @@ namespace BLL.Services
             {
                 cfg.CreateMap<Doctor, DoctorDto>().ReverseMap();
                 cfg.CreateMap<DoctorRegistrationDto, Doctor>().ReverseMap();
+                cfg.CreateMap<DoctorDto, DoctorAppointmentDto>().ReverseMap();
+                cfg.CreateMap<Appointment, AppointmentDto>().ReverseMap();
+                cfg.CreateMap<DoctorSearchDto, Doctor>().ReverseMap();
+                cfg.CreateMap<DoctorStatusDto, Doctor>().ReverseMap();
+                cfg.CreateMap<DoctorUpdateDto, Doctor>().ReverseMap();
+
             });
             var mapper = new Mapper(config);
             return mapper;
@@ -40,13 +46,22 @@ namespace BLL.Services
             if (emailCheck != null) return null;
             var data = GetMapper().Map<Doctor>(obj);
             var res = DataAccessFactory.DoctorData().Create(data);
-            return GetMapper().Map<DoctorDto>(res);
+            if(res != null)
+            {
+                EmailService.SendWelcomeEmail(res.Email, res.Name, "Doctor");
+                return GetMapper().Map<DoctorDto>(res);
+            }
+            return null;
         }
         public static DoctorDto Update(DoctorDto obj)
         {
-            var data = GetMapper().Map<Doctor>(obj);
-            var res = DataAccessFactory.DoctorData().Update(data);
+            var ex = DataAccessFactory.DoctorData().Get(obj.Id);
+            if (ex == null) return null;
+            ex.Name = obj.Name;
+            ex.Email = obj.Email;
+            var res = DataAccessFactory.DoctorData().Update(ex);
             return GetMapper().Map<DoctorDto>(res);
+
         }
         public static bool Delete(int id)
         {
@@ -99,7 +114,17 @@ namespace BLL.Services
             var data = DataAccessFactory.DoctorData().GetAll().Where(d => d.DepartmentId == departmentId).ToList();
             return data.Count;
         }
-      
+        public static List<DoctorAppointmentDto> GetDoctorAppointments(int doctorId)
+        {
+          var data = DataAccessFactory.DoctorData().Get(doctorId);
+            if (data == null) return null;
+            var mapper = GetMapper();
+            var doctorDto = mapper.Map<DoctorAppointmentDto>(data);
+            var appointments = DataAccessFactory.AppointmentData().GetAll().Where(a => a.DoctorId == doctorId).ToList();
+            doctorDto.Appointments = mapper.Map<List<AppointmentDto>>(appointments);
+            return new List<DoctorAppointmentDto> { doctorDto };
+        }
+
 
 
     }
