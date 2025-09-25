@@ -64,7 +64,8 @@ namespace BLL.Services
                 AppointmentDate = obj.AppointmentDate,
                 Status = "Pending",
                 AppointmentFee = doctor.AppointmentFee,
-                IsPaid = false
+                IsPaid = false,
+
             };
 
             var res = DataAccessFactory.AppointmentData().Create(appointment);
@@ -98,6 +99,7 @@ namespace BLL.Services
                        {
                            Id = a.Id,
                            PatientId = a.PatientId,
+                           PatientName = DataAccessFactory.PatientData().Get(a.PatientId).Name,
                            DoctorId = a.DoctorId,
                            AppointmentDate = a.AppointmentDate,
                            Status = a.Status,
@@ -120,6 +122,7 @@ namespace BLL.Services
                            Id = a.Id,
                            PatientId = a.PatientId,
                            DoctorId = a.DoctorId,
+                           DoctorName = DataAccessFactory.DoctorData().Get(a.DoctorId).Name,
                            AppointmentDate = a.AppointmentDate,
                            Status = a.Status,
                            PatientName = p.Name

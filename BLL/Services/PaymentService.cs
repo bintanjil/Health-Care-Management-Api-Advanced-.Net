@@ -41,8 +41,10 @@ namespace BLL.Services
                 AppointmentId = obj.AppointmentId,
                 Amount = obj.Amount,
                 PaymentDate = DateTime.Now,
-                Status = "Completed"
-            };
+                Status = "Completed",
+                PaymentMethod = obj.PaymentMethod
+
+          };
             var res = DataAccessFactory.PaymentData().Create(payment);
             if(res != null)
             {
